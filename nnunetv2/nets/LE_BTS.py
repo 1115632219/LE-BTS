@@ -179,7 +179,7 @@ class MSCG(nn.Module):
         ]
 
 
-class BOBDFFM(nn.Module):
+class BRCDFF(nn.Module):
     def __init__(self, inp, oup):
         super().__init__()
         mip = inp // 4
@@ -362,7 +362,7 @@ class MSSC(nn.Module):
         self.conv_1x3x3_2 = Conv1x3x3(self.out_inter_dim, self.out_inter_dim, activation)
         self.conv_1x1x1_1 = Conv1x1x1(in_dim, out_dim, activation)
         self.conv_1x1x1_2 = Conv1x1x1(out_dim, out_dim, activation)
-        self.bobdffm = BOBDFFM(out_dim, out_dim)
+        self.bobdffm = BRCDFF(out_dim, out_dim)
         self.conv_1x1x1_3 = (
             Conv1x1x1(in_dim, out_dim, activation)
             if in_dim > out_dim
@@ -429,8 +429,9 @@ def hdc(image):
 
 
 class LE_BTS(nn.Module):
-    def __init__(self, out_dim=3, num_filters=32):
+    def __init__(self,in_dim = 4, out_dim=3, num_filters=32):
         super().__init__()
+        self.in_dim = in_dim
         n = num_filters
         activation = nn.ReLU(inplace=False)
 
@@ -508,6 +509,6 @@ class LE_BTS(nn.Module):
 if __name__ == "__main__":
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     x = torch.rand(1, 4, 128, 128, 128, device=device)
-    model = LE_BTS(out_dim=3, num_filters=32).to(device)
+    model = LE_BTS(in_dim=4,out_dim=3, num_filters=32).to(device)
     y = model(x)
     print(y.shape)
